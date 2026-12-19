@@ -209,7 +209,11 @@ public class MainActivity extends Activity {
             card.setOrientation(LinearLayout.VERTICAL);
             card.setGravity(Gravity.CENTER);
             card.setPadding(12, 12, 12, 10);
-            card.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{Color.rgb(31, 58, 83), PANEL, Color.rgb(7, 15, 28)}));\n            card.setElevation(8f);\n            card.setTranslationZ(3f);\n            card.setCameraDistance(12000f);\n            card.setRotationX(1.5f);
+            card.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{Color.rgb(31, 58, 83), PANEL, Color.rgb(7, 15, 28)}));
+            card.setElevation(8f);
+            card.setTranslationZ(3f);
+            card.setCameraDistance(12000f);
+            card.setRotationX(1.5f);
             card.setFocusable(true);
             card.setClickable(true);
             card.setOnFocusChangeListener((v, focused) -> {
