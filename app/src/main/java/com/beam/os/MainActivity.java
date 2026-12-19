@@ -1,4 +1,5 @@
 package com.beam.os;
+
 import android.app.Activity;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -24,27 +25,233 @@ import java.util.List;
 import java.util.Locale;
 
 public class MainActivity extends Activity {
- private static final int BG=Color.rgb(8,13,24),PANEL=Color.rgb(18,29,47),CYAN=Color.rgb(69,200,255),MUTED=Color.rgb(145,164,190);
- private LinearLayout root; private GridLayout grid; private TextView clock;
- private final Handler handler=new Handler(Looper.getMainLooper());
- private final Runnable tick=new Runnable(){public void run(){if(clock!=null)clock.setText(new SimpleDateFormat("EEE, d MMM  HH:mm",Locale.getDefault()).format(new Date()));handler.postDelayed(this,30000);}};
- private static class AppEntry{String label,pkg;android.graphics.drawable.Drawable icon;AppEntry(String l,String p,android.graphics.drawable.Drawable i){label=l;pkg=p;icon=i;}}
- @Override public void onCreate(Bundle b){super.onCreate(b);getWindow().getDecorView().setSystemUiVisibility(5894|1024|512);build();loadApps();}
- @Override protected void onResume(){super.onResume();handler.removeCallbacks(tick);handler.post(tick);loadApps();}
- @Override protected void onPause(){handler.removeCallbacks(tick);super.onPause();}
- private GradientDrawable shape(int color,int stroke){GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadius(22);if(stroke!=0)d.setStroke(2,stroke);return d;}
- private TextView label(String s,int size,int color,boolean bold){TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(color);if(bold)t.setTypeface(Typeface.DEFAULT,Typeface.BOLD);t.setGravity(Gravity.CENTER_VERTICAL);return t;}
- private void build(){
-  root=new LinearLayout(this);root.setOrientation(1);root.setPadding(34,22,34,18);root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{Color.rgb(12,23,41),BG,Color.rgb(5,9,17)}));setContentView(root);
-  LinearLayout top=new LinearLayout(this);top.setGravity(Gravity.CENTER_VERTICAL);root.addView(top,new LinearLayout.LayoutParams(-1,58));top.addView(label("BEAM",27,Color.WHITE,true));top.addView(label("  OS / HOME",13,CYAN,true));View sp=new View(this);top.addView(sp,new LinearLayout.LayoutParams(0,1,1));clock=label("",16,Color.WHITE,true);top.addView(clock);top.addView(label("   ● READY",12,CYAN,true));
-  LinearLayout hero=new LinearLayout(this);hero.setOrientation(1);hero.setPadding(22,14,22,14);hero.setBackground(shape(PANEL,Color.rgb(37,66,95)));LinearLayout.LayoutParams hp=new LinearLayout.LayoutParams(-1,92);hp.setMargins(0,12,0,14);root.addView(hero,hp);hero.addView(label("YOUR SPACE. YOUR CONTENT.",21,Color.WHITE,true));hero.addView(label("Быстрый доступ к приложениям XREAL Beam",14,MUTED,false));
-  LinearLayout head=new LinearLayout(this);head.setGravity(Gravity.CENTER_VERTICAL);root.addView(head,new LinearLayout.LayoutParams(-1,38));head.addView(label("ПРИЛОЖЕНИЯ",13,CYAN,true));View gap=new View(this);head.addView(gap,new LinearLayout.LayoutParams(0,1,1));TextView refresh=label("↻ ОБНОВИТЬ",12,MUTED,true);refresh.setFocusable(true);refresh.setPadding(12,4,12,4);refresh.setBackground(shape(PANEL,CYAN));refresh.setOnClickListener(v->loadApps());head.addView(refresh);
-  ScrollView scroll=new ScrollView(this);root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));grid=new GridLayout(this);grid.setColumnCount(4);scroll.addView(grid);
-  LinearLayout foot=new LinearLayout(this);foot.setGravity(Gravity.CENTER_VERTICAL);root.addView(foot,new LinearLayout.LayoutParams(-1,30));foot.addView(label("BEAM OS 1.0",11,MUTED,true));View fsp=new View(this);foot.addView(fsp,new LinearLayout.LayoutParams(0,1,1));TextView settings=label("⚙ НАСТРОЙКИ ANDROID",11,MUTED,true);settings.setFocusable(true);settings.setOnClickListener(v->{try{startActivity(new Intent("android.settings.SETTINGS"));}catch(Exception ignored){}});foot.addView(settings);
- }
- private void loadApps(){if(grid==null)return;grid.removeAllViews();PackageManager pm=getPackageManager();Intent q=new Intent(Intent.ACTION_MAIN,null);q.addCategory(Intent.CATEGORY_LAUNCHER);List<android.content.pm.ResolveInfo> found=pm.queryIntentActivities(q,0);List<AppEntry> apps=new ArrayList<>();for(android.content.pm.ResolveInfo r:found){String p=r.activityInfo.packageName;if(!p.equals(getPackageName()))apps.add(new AppEntry(r.loadLabel(pm).toString(),p,r.loadIcon(pm)));}Collections.sort(apps,(a,b)->a.label.compareToIgnoreCase(b.label));if(apps.isEmpty()){grid.addView(label("Приложения пока не найдены.",16,MUTED,false));return;}
-  for(AppEntry a:apps){LinearLayout card=new LinearLayout(this);card.setOrientation(1);card.setGravity(Gravity.CENTER);card.setPadding(8,8,8,8);card.setBackground(shape(PANEL,Color.rgb(34,54,78)));card.setFocusable(true);card.setClickable(true);card.setOnFocusChangeListener((v,f)->v.setBackground(shape(f?Color.rgb(26,55,80):PANEL,f?CYAN:Color.rgb(34,54,78))));card.setOnClickListener(v->launch(a.pkg));ImageView icon=new ImageView(this);icon.setImageDrawable(a.icon);LinearLayout.LayoutParams ip=new LinearLayout.LayoutParams(52,52);ip.bottomMargin=6;card.addView(icon,ip);TextView name=label(a.label,13,Color.WHITE,true);name.setGravity(Gravity.CENTER);name.setMaxLines(2);card.addView(name,new LinearLayout.LayoutParams(-1,38));GridLayout.LayoutParams gp=new GridLayout.LayoutParams();gp.width=0;gp.height=112;gp.columnSpec=GridLayout.spec(GridLayout.UNDEFINED,1f);gp.setMargins(5,5,5,5);grid.addView(card,gp);}
- }
- private void launch(String pkg){Intent i=getPackageManager().getLaunchIntentForPackage(pkg);if(i!=null)try{startActivity(i);}catch(Exception ignored){}}
- @Override public boolean onKeyDown(int code,KeyEvent e){if(code==KeyEvent.KEYCODE_MENU){try{startActivity(new Intent("android.settings.SETTINGS"));}catch(Exception ignored){}return true;}return super.onKeyDown(code,e);}
+    private static final int BG = Color.rgb(5, 10, 19);
+    private static final int PANEL = Color.rgb(15, 25, 41);
+    private static final int PANEL_HI = Color.rgb(20, 43, 64);
+    private static final int CYAN = Color.rgb(76, 205, 255);
+    private static final int MUTED = Color.rgb(137, 158, 183);
+    private LinearLayout root;
+    private GridLayout grid;
+    private TextView clock, date, count;
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private final Runnable tick = new Runnable() {
+        @Override public void run() {
+            Date now = new Date();
+            if (clock != null) clock.setText(new SimpleDateFormat("HH:mm", Locale.getDefault()).format(now));
+            if (date != null) date.setText(new SimpleDateFormat("EEEE, d MMMM", Locale.getDefault()).format(now));
+            handler.postDelayed(this, 30000);
+        }
+    };
+
+    private static class AppEntry {
+        String label, pkg;
+        android.graphics.drawable.Drawable icon;
+        AppEntry(String l, String p, android.graphics.drawable.Drawable i) { label=l; pkg=p; icon=i; }
+    }
+
+    @Override public void onCreate(Bundle b) {
+        super.onCreate(b);
+        getWindow().getDecorView().setSystemUiVisibility(5894 | 1024 | 512);
+        build();
+        loadApps();
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        handler.removeCallbacks(tick);
+        handler.post(tick);
+        loadApps();
+    }
+
+    @Override protected void onPause() {
+        handler.removeCallbacks(tick);
+        super.onPause();
+    }
+
+    private GradientDrawable shape(int color, int stroke, int radius) {
+        GradientDrawable d = new GradientDrawable();
+        d.setColor(color);
+        d.setCornerRadius(radius);
+        if (stroke != 0) d.setStroke(2, stroke);
+        return d;
+    }
+
+    private TextView text(String value, int size, int color, boolean bold) {
+        TextView t = new TextView(this);
+        t.setText(value);
+        t.setTextSize(size);
+        t.setTextColor(color);
+        if (bold) t.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        t.setGravity(Gravity.CENTER_VERTICAL);
+        t.setIncludeFontPadding(false);
+        return t;
+    }
+
+    private LinearLayout.LayoutParams lp(int w, int h) { return new LinearLayout.LayoutParams(w, h); }
+
+    private void build() {
+        root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setPadding(42, 24, 42, 20);
+        root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                new int[]{Color.rgb(13, 29, 49), BG, Color.rgb(3, 7, 13)}));
+        setContentView(root);
+
+        LinearLayout top = new LinearLayout(this);
+        top.setGravity(Gravity.CENTER_VERTICAL);
+        root.addView(top, lp(-1, 62));
+        TextView brand = text("BEAM", 27, Color.WHITE, true);
+        top.addView(brand);
+        TextView os = text("  /  OS", 17, CYAN, true);
+        top.addView(os);
+        View spacer = new View(this);
+        top.addView(spacer, new LinearLayout.LayoutParams(0, 1, 1));
+        LinearLayout timeBox = new LinearLayout(this);
+        timeBox.setOrientation(LinearLayout.VERTICAL);
+        timeBox.setGravity(Gravity.RIGHT | Gravity.CENTER_VERTICAL);
+        top.addView(timeBox);
+        clock = text("--:--", 25, Color.WHITE, true);
+        clock.setGravity(Gravity.RIGHT);
+        timeBox.addView(clock);
+        date = text("", 11, MUTED, false);
+        date.setGravity(Gravity.RIGHT);
+        timeBox.addView(date);
+        TextView status = text("   ●  SYSTEM ONLINE", 11, CYAN, true);
+        top.addView(status);
+
+        LinearLayout hero = new LinearLayout(this);
+        hero.setGravity(Gravity.CENTER_VERTICAL);
+        hero.setPadding(26, 18, 26, 18);
+        hero.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+                new int[]{Color.rgb(19, 51, 76), Color.rgb(14, 30, 49), Color.rgb(13, 24, 39)}));
+        hero.setBackground(shape(Color.rgb(15, 34, 54), Color.rgb(40, 91, 124), 26));
+        LinearLayout.LayoutParams heroLp = lp(-1, 116);
+        heroLp.setMargins(0, 14, 0, 18);
+        root.addView(hero, heroLp);
+        LinearLayout heroText = new LinearLayout(this);
+        heroText.setOrientation(LinearLayout.VERTICAL);
+        hero.addView(heroText, new LinearLayout.LayoutParams(0, -2, 1));
+        heroText.addView(text("YOUR SPACE. YOUR CONTENT.", 22, Color.WHITE, true));
+        TextView subtitle = text("Всё нужное — на расстоянии одного нажатия.", 14, MUTED, false);
+        LinearLayout.LayoutParams subLp = lp(-1, 28);
+        subLp.topMargin = 5;
+        heroText.addView(subtitle, subLp);
+        TextView mark = text("BEAM  /  01", 13, CYAN, true);
+        mark.setGravity(Gravity.CENTER);
+        mark.setPadding(18, 10, 18, 10);
+        mark.setBackground(shape(Color.rgb(10, 26, 42), Color.rgb(43, 115, 153), 18));
+        hero.addView(mark, lp(-2, 44));
+
+        LinearLayout section = new LinearLayout(this);
+        section.setGravity(Gravity.CENTER_VERTICAL);
+        root.addView(section, lp(-1, 40));
+        TextView sectionTitle = text("YOUR APPS", 13, CYAN, true);
+        section.addView(sectionTitle);
+        count = text("   DISCOVERING", 10, MUTED, true);
+        section.addView(count);
+        View sectionSpace = new View(this);
+        section.addView(sectionSpace, new LinearLayout.LayoutParams(0, 1, 1));
+        TextView refresh = text("↻  REFRESH", 12, MUTED, true);
+        refresh.setPadding(14, 8, 14, 8);
+        refresh.setFocusable(true);
+        refresh.setBackground(shape(PANEL, Color.rgb(43, 77, 103), 16));
+        refresh.setOnFocusChangeListener((v, focused) ->
+                v.setBackground(shape(focused ? PANEL_HI : PANEL, focused ? CYAN : Color.rgb(43, 77, 103), 16)));
+        refresh.setOnClickListener(v -> loadApps());
+        section.addView(refresh);
+
+        ScrollView scroll = new ScrollView(this);
+        scroll.setFillViewport(false);
+        scroll.setClipToPadding(false);
+        root.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
+        grid = new GridLayout(this);
+        grid.setColumnCount(4);
+        grid.setUseDefaultMargins(false);
+        scroll.addView(grid, new ScrollView.LayoutParams(-1, -2));
+
+        LinearLayout footer = new LinearLayout(this);
+        footer.setGravity(Gravity.CENTER_VERTICAL);
+        root.addView(footer, lp(-1, 34));
+        footer.addView(text("BEAM OS 1.1", 10, MUTED, true));
+        View footSpace = new View(this);
+        footer.addView(footSpace, new LinearLayout.LayoutParams(0, 1, 1));
+        TextView settings = text("⚙  ANDROID SETTINGS", 11, MUTED, true);
+        settings.setFocusable(true);
+        settings.setPadding(12, 4, 12, 4);
+        settings.setBackground(shape(Color.TRANSPARENT, 0, 12));
+        settings.setOnFocusChangeListener((v, focused) -> settings.setTextColor(focused ? CYAN : MUTED));
+        settings.setOnClickListener(v -> openSettings());
+        footer.addView(settings);
+    }
+
+    private void loadApps() {
+        if (grid == null) return;
+        grid.removeAllViews();
+        PackageManager pm = getPackageManager();
+        Intent query = new Intent(Intent.ACTION_MAIN, null);
+        query.addCategory(Intent.CATEGORY_LAUNCHER);
+        List<android.content.pm.ResolveInfo> found = pm.queryIntentActivities(query, 0);
+        List<AppEntry> apps = new ArrayList<>();
+        for (android.content.pm.ResolveInfo info : found) {
+            String pkg = info.activityInfo.packageName;
+            if (!pkg.equals(getPackageName()))
+                apps.add(new AppEntry(info.loadLabel(pm).toString(), pkg, info.loadIcon(pm)));
+        }
+        Collections.sort(apps, (a, b) -> a.label.compareToIgnoreCase(b.label));
+        if (count != null) count.setText("   " + apps.size() + " APPLICATIONS");
+        if (apps.isEmpty()) {
+            TextView empty = text("Приложения пока не найдены.", 16, MUTED, false);
+            grid.addView(empty);
+            return;
+        }
+        for (AppEntry app : apps) {
+            LinearLayout card = new LinearLayout(this);
+            card.setOrientation(LinearLayout.VERTICAL);
+            card.setGravity(Gravity.CENTER);
+            card.setPadding(12, 12, 12, 10);
+            card.setBackground(shape(PANEL, Color.rgb(31, 52, 74), 22));
+            card.setFocusable(true);
+            card.setClickable(true);
+            card.setOnFocusChangeListener((v, focused) -> {
+                v.animate().scaleX(focused ? 1.045f : 1f).scaleY(focused ? 1.045f : 1f).setDuration(130).start();
+                v.setBackground(shape(focused ? PANEL_HI : PANEL,
+                        focused ? CYAN : Color.rgb(31, 52, 74), 22));
+            });
+            card.setOnClickListener(v -> launch(app.pkg));
+            ImageView icon = new ImageView(this);
+            icon.setImageDrawable(app.icon);
+            icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            LinearLayout.LayoutParams iconLp = lp(54, 54);
+            iconLp.bottomMargin = 9;
+            card.addView(icon, iconLp);
+            TextView name = text(app.label, 13, Color.WHITE, true);
+            name.setGravity(Gravity.CENTER);
+            name.setMaxLines(2);
+            card.addView(name, lp(-1, 38));
+            GridLayout.LayoutParams params = new GridLayout.LayoutParams();
+            params.width = 0;
+            params.height = 124;
+            params.columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f);
+            params.setMargins(6, 6, 6, 6);
+            grid.addView(card, params);
+        }
+        if (grid.getChildCount() > 0) grid.getChildAt(0).requestFocus();
+    }
+
+    private void launch(String pkg) {
+        Intent intent = getPackageManager().getLaunchIntentForPackage(pkg);
+        if (intent != null) {
+            try { startActivity(intent); } catch (Exception ignored) { }
+        }
+    }
+
+    private void openSettings() {
+        try { startActivity(new Intent("android.settings.SETTINGS")); } catch (Exception ignored) { }
+    }
+
+    @Override public boolean onKeyDown(int code, KeyEvent event) {
+        if (code == KeyEvent.KEYCODE_MENU) { openSettings(); return true; }
+        if (code == KeyEvent.KEYCODE_REFRESH) { loadApps(); return true; }
+        return super.onKeyDown(code, event);
+    }
 }
