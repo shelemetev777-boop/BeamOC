@@ -25,9 +25,9 @@ import java.util.List;
 import java.util.Locale;
 
 public class MainActivity extends Activity {
-    private static final int BG = Color.rgb(5, 10, 19);
-    private static final int PANEL = Color.rgb(15, 25, 41);
-    private static final int PANEL_HI = Color.rgb(20, 43, 64);
+    private static final int BG = Color.rgb(3, 7, 16);
+    private static final int PANEL = Color.rgb(13, 25, 43);
+    private static final int PANEL_HI = Color.rgb(20, 57, 82);
     private static final int CYAN = Color.rgb(76, 205, 255);
     private static final int MUTED = Color.rgb(137, 158, 183);
     private LinearLayout root;
@@ -92,9 +92,9 @@ public class MainActivity extends Activity {
     private void build() {
         root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(42, 24, 42, 20);
+        root.setPadding(42, 20, 42, 16);
         root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[]{Color.rgb(13, 29, 49), BG, Color.rgb(3, 7, 13)}));
+                new int[]{Color.rgb(19, 47, 76), Color.rgb(6, 14, 29), BG}));
         setContentView(root);
 
         LinearLayout top = new LinearLayout(this);
@@ -125,18 +125,18 @@ public class MainActivity extends Activity {
         hero.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
                 new int[]{Color.rgb(19, 51, 76), Color.rgb(14, 30, 49), Color.rgb(13, 24, 39)}));
         hero.setBackground(shape(Color.rgb(15, 34, 54), Color.rgb(40, 91, 124), 26));
-        LinearLayout.LayoutParams heroLp = lp(-1, 116);
+        LinearLayout.LayoutParams heroLp = lp(-1, 126);
         heroLp.setMargins(0, 14, 0, 18);
         root.addView(hero, heroLp);
         LinearLayout heroText = new LinearLayout(this);
         heroText.setOrientation(LinearLayout.VERTICAL);
         hero.addView(heroText, new LinearLayout.LayoutParams(0, -2, 1));
-        heroText.addView(text("YOUR SPACE. YOUR CONTENT.", 22, Color.WHITE, true));
-        TextView subtitle = text("Всё нужное — на расстоянии одного нажатия.", 14, MUTED, false);
+        heroText.addView(text("ENTER YOUR DIGITAL SPACE", 23, Color.WHITE, true));
+        TextView subtitle = text("A deeper way to experience your Beam.", 14, Color.rgb(173, 207, 230), false);
         LinearLayout.LayoutParams subLp = lp(-1, 28);
         subLp.topMargin = 5;
         heroText.addView(subtitle, subLp);
-        TextView mark = text("BEAM  /  01", 13, CYAN, true);
+        TextView mark = text("3D  /  SPACE", 13, CYAN, true);
         mark.setGravity(Gravity.CENTER);
         mark.setPadding(18, 10, 18, 10);
         mark.setBackground(shape(Color.rgb(10, 26, 42), Color.rgb(43, 115, 153), 18));
@@ -145,13 +145,13 @@ public class MainActivity extends Activity {
         LinearLayout section = new LinearLayout(this);
         section.setGravity(Gravity.CENTER_VERTICAL);
         root.addView(section, lp(-1, 40));
-        TextView sectionTitle = text("YOUR APPS", 13, CYAN, true);
+        TextView sectionTitle = text("YOUR WORLD", 13, CYAN, true);
         section.addView(sectionTitle);
         count = text("   DISCOVERING", 10, MUTED, true);
         section.addView(count);
         View sectionSpace = new View(this);
         section.addView(sectionSpace, new LinearLayout.LayoutParams(0, 1, 1));
-        TextView refresh = text("↻  REFRESH", 12, MUTED, true);
+        TextView refresh = text("↻  RESCAN APPS", 12, MUTED, true);
         refresh.setPadding(14, 8, 14, 8);
         refresh.setFocusable(true);
         refresh.setBackground(shape(PANEL, Color.rgb(43, 77, 103), 16));
@@ -172,7 +172,7 @@ public class MainActivity extends Activity {
         LinearLayout footer = new LinearLayout(this);
         footer.setGravity(Gravity.CENTER_VERTICAL);
         root.addView(footer, lp(-1, 34));
-        footer.addView(text("BEAM OS 1.1", 10, MUTED, true));
+        footer.addView(text("BEAM OS 1.2  •  SPATIAL UI", 10, MUTED, true));
         View footSpace = new View(this);
         footer.addView(footSpace, new LinearLayout.LayoutParams(0, 1, 1));
         TextView settings = text("⚙  ANDROID SETTINGS", 11, MUTED, true);
@@ -209,7 +209,7 @@ public class MainActivity extends Activity {
             card.setOrientation(LinearLayout.VERTICAL);
             card.setGravity(Gravity.CENTER);
             card.setPadding(12, 12, 12, 10);
-            card.setBackground(shape(PANEL, Color.rgb(31, 52, 74), 22));
+            card.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{Color.rgb(31, 58, 83), PANEL, Color.rgb(7, 15, 28)}));\n            card.setElevation(8f);\n            card.setTranslationZ(3f);\n            card.setCameraDistance(12000f);\n            card.setRotationX(1.5f);
             card.setFocusable(true);
             card.setClickable(true);
             card.setOnFocusChangeListener((v, focused) -> {
